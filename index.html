@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rəhbər Panel - Task Manager</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         @import url('https://fonts.cdnfonts.com/css/gilroy-bold');
 
@@ -41,7 +40,7 @@
             overflow-x: hidden;
         }
 
-        /* Auth Container */
+        /* Login Container */
         .auth-container {
             min-height: 100vh;
             display: flex;
@@ -168,7 +167,7 @@
             text-decoration: underline;
         }
 
-        /* Dashboard */
+        /* Dashboard (Hidden by default) */
         .dashboard {
             display: none;
         }
@@ -283,14 +282,16 @@
             color: #fff;
         }
 
-        /* Employee Selector */
-        .employee-selector {
+        .dashboard-stats {
             max-width: 1800px;
             margin: 2rem auto;
             padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
         }
 
-        .selector-card {
+        .stat-card {
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
             border-radius: 12px;
@@ -298,158 +299,131 @@
             display: flex;
             align-items: center;
             gap: 1.5rem;
+            transition: all 0.2s ease;
         }
 
-        .selector-icon {
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow-md);
+        }
+
+        .stat-icon {
             width: 60px;
             height: 60px;
             border-radius: 12px;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.75rem;
-            color: #fff;
         }
 
-        .selector-content {
-            flex: 1;
+        .stat-icon.employees {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-blue);
         }
 
-        .selector-label {
-            font-size: 0.9rem;
+        .stat-icon.tasks {
+            background: rgba(163, 113, 247, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .stat-icon.completed {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-green);
+        }
+
+        .stat-icon.pending {
+            background: rgba(240, 136, 62, 0.15);
+            color: var(--accent-orange);
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
             color: var(--text-secondary);
-            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
         }
 
-        .selector-dropdown {
-            width: 100%;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.875rem 1rem;
-            color: var(--text-primary);
-            font-family: 'Gilroy', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .selector-dropdown:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .action-btn-small {
-            padding: 0.75rem 1.25rem;
-            border: none;
-            border-radius: 8px;
-            font-family: 'Gilroy', sans-serif;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .action-btn-small.points {
-            background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange));
-            color: #fff;
-        }
-
-        .action-btn-small.report {
-            background: linear-gradient(135deg, var(--accent-green), #00d084);
-            color: #fff;
-        }
-
-        .action-btn-small:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
-        }
-
-        /* Kanban Board */
-        .kanban-container {
+        .action-bar {
             max-width: 1800px;
             margin: 0 auto 2rem;
             padding: 0 2rem;
-            display: none;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
-        .kanban-container.active {
-            display: block;
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Gilroy', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
         }
 
-        .kanban-board {
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(88, 166, 255, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, var(--accent-green), #00d084);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+        }
+
+        .main-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
         }
 
-        .kanban-column {
+        .content-section {
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 1.25rem;
-            min-height: 500px;
+            padding: 1.5rem;
         }
 
-        .column-header {
+        .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
             padding-bottom: 1rem;
             border-bottom: 2px solid var(--border-color);
         }
 
-        .column-title {
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 1.1rem;
-            font-weight: 700;
+            gap: 0.75rem;
         }
 
-        .column-title i {
-            font-size: 1.25rem;
-        }
-
-        .column-badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-        }
-
-        .column-todo .column-title i { color: var(--accent-orange); }
-        .column-todo .column-badge { 
-            background: rgba(240, 136, 62, 0.15);
-            color: var(--accent-orange);
-            border: 1px solid var(--accent-orange);
-        }
-
-        .column-progress .column-title i { color: var(--accent-blue); }
-        .column-progress .column-badge { 
-            background: rgba(88, 166, 255, 0.15);
+        .section-title i {
             color: var(--accent-blue);
-            border: 1px solid var(--accent-blue);
         }
 
-        .column-done .column-title i { color: var(--accent-green); }
-        .column-done .column-badge { 
-            background: rgba(63, 185, 80, 0.15);
-            color: var(--accent-green);
-            border: 1px solid var(--accent-green);
-        }
-
-        .tasks-container {
+        .employee-list, .task-list {
             display: flex;
             flex-direction: column;
             gap: 1rem;
@@ -458,165 +432,202 @@
             padding-right: 0.5rem;
         }
 
-        .tasks-container::-webkit-scrollbar {
+        .employee-list::-webkit-scrollbar, .task-list::-webkit-scrollbar {
             width: 8px;
         }
 
-        .tasks-container::-webkit-scrollbar-track {
+        .employee-list::-webkit-scrollbar-track, .task-list::-webkit-scrollbar-track {
             background: var(--bg-tertiary);
             border-radius: 4px;
         }
 
-        .tasks-container::-webkit-scrollbar-thumb {
+        .employee-list::-webkit-scrollbar-thumb, .task-list::-webkit-scrollbar-thumb {
             background: var(--border-color);
             border-radius: 4px;
         }
 
-        .task-card {
+        .employee-card {
             background: var(--bg-tertiary);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 8px;
             padding: 1.25rem;
             transition: all 0.2s ease;
-            position: relative;
         }
 
-        .task-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px var(--shadow-md);
+        .employee-card:hover {
             border-color: var(--accent-blue);
+            transform: translateX(4px);
         }
 
-        .task-priority {
-            position: absolute;
-            top: 1.25rem;
-            right: 1rem;
-            padding: 0.35rem 0.75rem;
-            border-radius: 6px;
-            font-size: 0.7rem;
+        .employee-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .employee-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
             font-weight: 700;
-            text-transform: uppercase;
+            color: #fff;
+            flex-shrink: 0;
         }
 
-        .priority-low {
-            background: rgba(63, 185, 80, 0.2);
+        .employee-details h4 {
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .employee-details p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .employee-date {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .employee-date i {
             color: var(--accent-green);
-            border: 1px solid var(--accent-green);
+            margin-right: 0.25rem;
         }
 
-        .priority-medium {
-            background: rgba(240, 136, 62, 0.2);
+        .employee-stats {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stat-badge.completed {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-green);
+        }
+
+        .stat-badge.pending {
+            background: rgba(240, 136, 62, 0.15);
             color: var(--accent-orange);
-            border: 1px solid var(--accent-orange);
         }
 
-        .priority-high {
-            background: rgba(248, 81, 73, 0.2);
-            color: var(--accent-red);
-            border: 1px solid var(--accent-red);
+        .task-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px var(--shadow-sm);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--accent-green);
+            opacity: 0.8;
+        }
+
+        .task-item.overdue {
+            border-left-color: var(--accent-red);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
         }
 
         .task-title {
             font-size: 1.05rem;
             font-weight: 600;
-            margin-bottom: 0.75rem;
-            padding-right: 70px;
+            margin-bottom: 0.5rem;
         }
 
-        .task-description {
+        .task-desc {
             color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
         }
 
-        .task-deadline {
+        .task-status {
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .task-status.todo {
+            background: rgba(240, 136, 62, 0.15);
+            color: var(--accent-orange);
+        }
+
+        .task-status.progress {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .task-status.done {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-green);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .task-meta span {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
         }
 
-        .task-comments {
-            background: var(--bg-main);
-            border-radius: 6px;
-            padding: 0.75rem;
-            margin-bottom: 1rem;
-            max-height: 150px;
-            overflow-y: auto;
-        }
-
-        .task-comments::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .task-comments::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 3px;
-        }
-
-        .comment-item {
-            font-size: 0.85rem;
-            line-height: 1.5;
-            margin-bottom: 0.5rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .comment-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        .comment-author {
-            font-weight: 600;
-            color: var(--accent-gold);
-            margin-bottom: 0.25rem;
-        }
-
-        .comment-text {
-            color: var(--text-secondary);
-        }
-
-        .task-actions {
+        .task-date-created {
             display: flex;
+            align-items: center;
             gap: 0.5rem;
-            padding-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
             border-top: 1px solid var(--border-color);
         }
 
-        .task-btn {
-            flex: 1;
-            padding: 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: var(--bg-main);
-            color: var(--text-primary);
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .task-btn:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-        }
-
-        .task-btn.delete:hover {
-            border-color: var(--accent-red);
-            background: rgba(248, 81, 73, 0.1);
-            color: var(--accent-red);
-        }
-
-        .task-btn.comment:hover {
-            border-color: var(--accent-purple);
+        .task-date-created i {
             color: var(--accent-purple);
         }
 
@@ -632,224 +643,48 @@
             opacity: 0.3;
         }
 
-        /* Chat Button */
-        .chat-fab {
+        .notification {
             position: fixed;
-            bottom: 2rem;
-            left: 2rem;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(88, 166, 255, 0.4);
-            z-index: 999;
-            transition: all 0.3s ease;
-            border: none;
-            animation: chatPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes chatPulse {
-            0%, 100% { box-shadow: 0 8px 24px rgba(88, 166, 255, 0.4); }
-            50% { box-shadow: 0 8px 32px rgba(88, 166, 255, 0.7); }
-        }
-
-        .chat-fab:hover {
-            transform: scale(1.1);
-        }
-
-        .chat-fab i {
-            font-size: 1.5rem;
-            color: #fff;
-        }
-
-        /* Chat Window */
-        .chat-window {
-            position: fixed;
-            bottom: 100px;
-            left: 2rem;
-            width: 350px;
-            height: 500px;
+            top: 2rem;
+            right: 2rem;
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 20px 60px var(--shadow-lg);
-            display: none;
-            flex-direction: column;
-            z-index: 1000;
-            animation: slideUp 0.3s ease;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .chat-window.active {
-            display: flex;
-        }
-
-        .chat-header {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .chat-header-title {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px var(--shadow-md);
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 1rem;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            min-width: 280px;
         }
 
-        .chat-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            font-weight: 700;
-            color: #fff;
+        .notification.show {
+            transform: translateX(0);
         }
 
-        .chat-header-info h4 {
-            font-size: 0.95rem;
+        .notification.success {
+            border-left: 3px solid var(--accent-green);
         }
 
-        .chat-header-info p {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
+        .notification.error {
+            border-left: 3px solid var(--accent-red);
         }
 
-        .chat-close-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 1.25rem;
-            padding: 0.25rem;
-            transition: all 0.2s ease;
+        .notification i {
+            font-size: 1.5rem;
         }
 
-        .chat-close-btn:hover {
+        .notification.success i {
+            color: var(--accent-green);
+        }
+
+        .notification.error i {
             color: var(--accent-red);
         }
 
-        .chat-user-selector {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .chat-user-dropdown {
-            width: 100%;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 0.625rem;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-
-        .chat-messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .chat-messages::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .chat-messages::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 3px;
-        }
-
-        .chat-message {
-            max-width: 80%;
-            padding: 0.75rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            line-height: 1.4;
-        }
-
-        .chat-message.sent {
-            align-self: flex-end;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            color: #fff;
-        }
-
-        .chat-message.received {
-            align-self: flex-start;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border-color);
-        }
-
-        .chat-message-time {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-top: 0.25rem;
-        }
-
-        .chat-input-container {
-            padding: 1rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        .chat-input {
-            flex: 1;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 0.625rem;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            resize: none;
-        }
-
-        .chat-input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        .chat-send-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            border: none;
-            color: #fff;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .chat-send-btn:hover {
-            transform: scale(1.1);
-        }
-
-        /* Modal */
         .modal {
             display: none;
             position: fixed;
@@ -858,7 +693,7 @@
             right: 0;
             bottom: 0;
             background: rgba(0, 0, 0, 0.85);
-            z-index: 2000;
+            z-index: 1000;
             align-items: center;
             justify-content: center;
             padding: 1rem;
@@ -873,8 +708,10 @@
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 2rem;
-            max-width: 500px;
+            max-width: 600px;
             width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
             box-shadow: 0 20px 60px var(--shadow-lg);
         }
 
@@ -905,7 +742,6 @@
             align-items: center;
             justify-content: center;
             transition: all 0.2s ease;
-            color: var(--text-primary);
         }
 
         .close-btn:hover {
@@ -913,16 +749,24 @@
             transform: rotate(90deg);
         }
 
+        select.form-input {
+            cursor: pointer;
+        }
+
         textarea.form-input {
             min-height: 100px;
             resize: vertical;
+        }
+
+        input[type="datetime-local"].form-input {
+            color-scheme: dark;
         }
 
         .modal-footer {
             display: flex;
             gap: 1rem;
             justify-content: flex-end;
-            margin-top: 1.5rem;
+            margin-top: 2rem;
         }
 
         .btn {
@@ -960,51 +804,8 @@
             box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
         }
 
-        /* Notification */
-        .notification {
-            position: fixed;
-            top: 2rem;
-            right: 2rem;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 8px 32px var(--shadow-md);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            transform: translateX(400px);
-            transition: all 0.3s ease;
-            z-index: 3000;
-            min-width: 280px;
-        }
-
-        .notification.show {
-            transform: translateX(0);
-        }
-
-        .notification.success {
-            border-left: 3px solid var(--accent-green);
-        }
-
-        .notification.error {
-            border-left: 3px solid var(--accent-red);
-        }
-
-        .notification i {
-            font-size: 1.5rem;
-        }
-
-        .notification.success i {
-            color: var(--accent-green);
-        }
-
-        .notification.error i {
-            color: var(--accent-red);
-        }
-
         @media (max-width: 1200px) {
-            .kanban-board {
+            .main-content {
                 grid-template-columns: 1fr;
             }
         }
@@ -1014,14 +815,22 @@
                 padding: 2rem 1.5rem;
             }
 
-            .chat-window {
-                left: 1rem;
-                right: 1rem;
-                width: auto;
+            .header {
+                padding: 1rem;
             }
 
-            .action-buttons {
+            .header-content {
                 flex-direction: column;
+                gap: 1rem;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+
+            .action-bar, .main-content {
+                padding: 0 1rem 2rem;
             }
         }
     </style>
@@ -1038,6 +847,7 @@
                 <p class="auth-subtitle">Komandanızı idarə edin</p>
             </div>
 
+            <!-- Login Form -->
             <div id="loginForm">
                 <div class="form-group">
                     <label>E-mail</label>
@@ -1056,6 +866,7 @@
                 </div>
             </div>
 
+            <!-- Register Form -->
             <div id="registerForm" style="display: none;">
                 <div class="form-group">
                     <label>Tam Ad</label>
@@ -1105,202 +916,128 @@
             </div>
         </header>
 
-        <div class="employee-selector">
-            <div class="selector-card">
-                <div class="selector-icon">
-                    <i class="fas fa-user-check"></i>
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon employees">
+                    <i class="fas fa-users"></i>
                 </div>
-                <div class="selector-content">
-                    <div class="selector-label">İşçi Seçin</div>
-                    <select class="selector-dropdown" id="employeeSelector" onchange="selectEmployee()">
-                        <option value="">Bir işçi seçin...</option>
-                    </select>
+                <div class="stat-info">
+                    <h3 id="totalEmployees">0</h3>
+                    <p>İşçilər (Qeydiyyatlı)</p>
                 </div>
-                <div class="action-buttons">
-                    <button class="action-btn-small points" onclick="openPointsModal()">
-                        <i class="fas fa-star"></i>
-                        Xal Ver
-                    </button>
-                    <button class="action-btn-small report" onclick="downloadWeeklyReport()">
-                        <i class="fas fa-file-excel"></i>
-                        Raport
-                    </button>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon tasks">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalTasks">0</h3>
+                    <p>Ümumi Tapşırıqlar</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="completedTasks">0</h3>
+                    <p>Tamamlanmış</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="pendingTasks">0</h3>
+                    <p>Gözləyən</p>
                 </div>
             </div>
         </div>
 
-        <div class="kanban-container" id="kanbanContainer">
-            <div class="kanban-board">
-                <div class="kanban-column column-todo">
-                    <div class="column-header">
-                        <div class="column-title">
-                            <i class="fas fa-circle"></i>
-                            Ediləcək
-                        </div>
-                        <span class="column-badge" id="todoBadge">0</span>
-                    </div>
-                    <div class="tasks-container" id="todoTasks">
-                        <div class="empty-state">
-                            <i class="fas fa-clipboard-list"></i>
-                            <p>Hələ tapşırıq yoxdur</p>
-                        </div>
+        <div class="action-bar">
+            <button class="action-btn" onclick="openAssignTaskModal()">
+                <i class="fas fa-plus-circle"></i>
+                Tapşırıq Təyin Et
+            </button>
+            <button class="action-btn secondary" onclick="openWeeklyReportModal()">
+                <i class="fas fa-file-alt"></i>
+                Həftəlik Raport
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-users"></i>
+                        Qeydiyyatlı İşçilər
                     </div>
                 </div>
-
-                <div class="kanban-column column-progress">
-                    <div class="column-header">
-                        <div class="column-title">
-                            <i class="fas fa-circle-half-stroke"></i>
-                            Davam edir
-                        </div>
-                        <span class="column-badge" id="progressBadge">0</span>
-                    </div>
-                    <div class="tasks-container" id="progressTasks">
-                        <div class="empty-state">
-                            <i class="fas fa-spinner"></i>
-                            <p>Hələ tapşırıq yoxdur</p>
-                        </div>
+                <div class="employee-list" id="employeeList">
+                    <div class="empty-state">
+                        <i class="fas fa-user-slash"></i>
+                        <p>Hələ işçi qeydiyyatdan keçməyib</p>
                     </div>
                 </div>
+            </div>
 
-                <div class="kanban-column column-done">
-                    <div class="column-header">
-                        <div class="column-title">
-                            <i class="fas fa-circle-check"></i>
-                            Tamamlandı
-                        </div>
-                        <span class="column-badge" id="doneBadge">0</span>
+            <div class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-clock"></i>
+                        Bütün Tapşırıqlar
                     </div>
-                    <div class="tasks-container" id="doneTasks">
-                        <div class="empty-state">
-                            <i class="fas fa-check-double"></i>
-                            <p>Hələ tapşırıq yoxdur</p>
-                        </div>
+                </div>
+                <div class="task-list" id="taskList">
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Hələ tapşırıq yoxdur</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Chat FAB -->
-    <button class="chat-fab" id="chatFab" onclick="toggleChat()" style="display: none;">
-        <i class="fas fa-comments"></i>
-    </button>
-
-    <!-- Chat Window -->
-    <div class="chat-window" id="chatWindow">
-        <div class="chat-header">
-            <div class="chat-header-title">
-                <div class="chat-avatar" id="chatAvatar">??</div>
-                <div class="chat-header-info">
-                    <h4 id="chatUserName">Chat</h4>
-                    <p>Mesaj göndərin</p>
-                </div>
-            </div>
-            <button class="chat-close-btn" onclick="toggleChat()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="chat-user-selector">
-            <select class="chat-user-dropdown" id="chatUserSelector" onchange="selectChatUser()">
-                <option value="">İşçi seçin...</option>
-            </select>
-        </div>
-        <div class="chat-messages" id="chatMessages">
-            <div class="empty-state">
-                <i class="fas fa-comments"></i>
-                <p>İşçi seçin</p>
-            </div>
-        </div>
-        <div class="chat-input-container">
-            <textarea class="chat-input" id="chatInput" placeholder="Mesajınızı yazın..." rows="1"></textarea>
-            <button class="chat-send-btn" onclick="sendMessage()">
-                <i class="fas fa-paper-plane"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- Edit Task Modal -->
-    <div class="modal" id="editTaskModal">
+    <!-- Assign Task Modal -->
+    <div class="modal" id="assignTaskModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-edit"></i> Tapşırığı Redaktə Et</h2>
-                <button class="close-btn" onclick="closeModal('editTaskModal')">
+                <h2><i class="fas fa-tasks"></i> Tapşırıq Təyin Et</h2>
+                <button class="close-btn" onclick="closeModal('assignTaskModal')">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <div class="form-group">
-                <label>Başlıq</label>
-                <input type="text" id="editTitle" class="form-input">
+                <label>İşçi Seçin</label>
+                <select id="taskEmployee" class="form-input">
+                    <option value="">İşçi seçin...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tapşırıq Başlığı</label>
+                <input type="text" id="taskTitle" class="form-input" placeholder="Tapşırıq başlığı">
             </div>
             <div class="form-group">
                 <label>Təsvir</label>
-                <textarea id="editDescription" class="form-input"></textarea>
+                <textarea id="taskDescription" class="form-input" placeholder="Tapşırıq haqqında ətraflı məlumat"></textarea>
             </div>
             <div class="form-group">
                 <label>Prioritet</label>
-                <select id="editPriority" class="form-input">
+                <select id="taskPriority" class="form-input">
                     <option value="low">Aşağı</option>
-                    <option value="medium">Orta</option>
+                    <option value="medium" selected>Orta</option>
                     <option value="high">Yüksək</option>
                 </select>
             </div>
             <div class="form-group">
                 <label>Son Tarix</label>
-                <input type="datetime-local" id="editDeadline" class="form-input">
+                <input type="datetime-local" id="taskDeadline" class="form-input">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('editTaskModal')">Ləğv et</button>
-                <button class="btn btn-primary" onclick="saveEditTask()">
-                    <i class="fas fa-save"></i> Yadda saxla
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Comment Modal -->
-    <div class="modal" id="commentModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2><i class="fas fa-comment"></i> Komment Əlavə Et</h2>
-                <button class="close-btn" onclick="closeModal('commentModal')">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="form-group">
-                <label>Kommentiniz</label>
-                <textarea id="commentText" class="form-input" placeholder="Kommentinizi yazın..."></textarea>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('commentModal')">Ləğv et</button>
-                <button class="btn btn-primary" onclick="saveComment()">
-                    <i class="fas fa-paper-plane"></i> Göndər
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Points Modal -->
-    <div class="modal" id="pointsModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2><i class="fas fa-star"></i> Xal Ver</h2>
-                <button class="close-btn" onclick="closeModal('pointsModal')">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="form-group">
-                <label>Xal Miqdarı</label>
-                <input type="number" id="pointsAmount" class="form-input" placeholder="Məsələn: 50" min="1">
-            </div>
-            <div class="form-group">
-                <label>Səbəb</label>
-                <textarea id="pointsReason" class="form-input" placeholder="Xal vermə səbəbi..."></textarea>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('pointsModal')">Ləğv et</button>
-                <button class="btn btn-primary" onclick="givePoints()">
-                    <i class="fas fa-gift"></i> Xal Ver
+                <button class="btn btn-secondary" onclick="closeModal('assignTaskModal')">Ləğv et</button>
+                <button class="btn btn-primary" onclick="assignTask()">
+                    <i class="fas fa-paper-plane"></i> Təyin Et
                 </button>
             </div>
         </div>
@@ -1314,7 +1051,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, set, push, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCyZyYwXkh7CFbNeNbAr4n3QnjCQoGWSOg",
@@ -1332,14 +1069,9 @@
         let currentLeader = null;
         let isAuthMode = 'login';
         let registeredUsers = {};
-        let selectedUserId = null;
-        let selectedUserData = null;
-        let userTasks = {};
-        let editingTaskId = null;
-        let commentingTaskId = null;
-        let chatUserId = null;
-        let chatMessages = {};
+        let allTasks = {};
 
+        // Check session
         const savedLeader = localStorage.getItem('leaderSession');
         if (savedLeader) {
             currentLeader = JSON.parse(savedLeader);
@@ -1347,7 +1079,7 @@
         }
 
         function getInitials(name) {
-            if (!name) return '??';
+            if (!name) return 'LD';
             const parts = name.trim().split(' ');
             if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
             return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -1382,6 +1114,7 @@
                 return;
             }
 
+            // Check if email exists
             const leadersRef = ref(db, 'leaders');
             const snapshot = await get(leadersRef);
             
@@ -1448,12 +1181,12 @@
         function showDashboard() {
             document.getElementById('authContainer').style.display = 'none';
             document.getElementById('dashboard').classList.add('active');
-            document.getElementById('chatFab').style.display = 'flex';
             
             document.getElementById('leaderName').textContent = currentLeader.name;
             document.getElementById('leaderAvatar').textContent = getInitials(currentLeader.name);
 
             loadAllUsers();
+            loadAllTasks();
         }
 
         function loadAllUsers() {
@@ -1461,331 +1194,242 @@
             
             onValue(usersRef, (snapshot) => {
                 registeredUsers = snapshot.val() || {};
-                updateUserSelectors();
+                renderEmployees();
+                updateStats();
+                updateEmployeeDropdown();
             });
         }
 
-        function updateUserSelectors() {
-            const employeeSelector = document.getElementById('employeeSelector');
-            const chatSelector = document.getElementById('chatUserSelector');
+        function loadAllTasks() {
+            const usersRef = ref(db, 'users');
             
-            employeeSelector.innerHTML = '<option value="">Bir işçi seçin...</option>';
-            chatSelector.innerHTML = '<option value="">İşçi seçin...</option>';
-            
-            Object.entries(registeredUsers).forEach(([userId, user]) => {
-                const option1 = document.createElement('option');
-                option1.value = userId;
-                option1.textContent = `${user.fullname || user.username} (@${user.username})`;
-                employeeSelector.appendChild(option1);
-
-                const option2 = document.createElement('option');
-                option2.value = userId;
-                option2.textContent = `${user.fullname || user.username}`;
-                chatSelector.appendChild(option2);
-            });
-        }
-
-        window.selectEmployee = function() {
-            const userId = document.getElementById('employeeSelector').value;
-            
-            if (!userId) {
-                document.getElementById('kanbanContainer').classList.remove('active');
-                selectedUserId = null;
-                selectedUserData = null;
-                return;
-            }
-
-            selectedUserId = userId;
-            selectedUserData = registeredUsers[userId];
-            
-            document.getElementById('kanbanContainer').classList.add('active');
-            
-            const tasksRef = ref(db, `users/${userId}/tasks`);
-            onValue(tasksRef, (snapshot) => {
-                userTasks = snapshot.val() || {};
-                renderUserTasks();
-            });
-        };
-
-        function renderUserTasks() {
-            const todoContainer = document.getElementById('todoTasks');
-            const progressContainer = document.getElementById('progressTasks');
-            const doneContainer = document.getElementById('doneTasks');
-
-            const todoTasks = Object.entries(userTasks).filter(([id, task]) => task.status === 'todo');
-            const progressTasks = Object.entries(userTasks).filter(([id, task]) => task.status === 'progress');
-            const doneTasks = Object.entries(userTasks).filter(([id, task]) => task.status === 'done');
-
-            document.getElementById('todoBadge').textContent = todoTasks.length;
-            document.getElementById('progressBadge').textContent = progressTasks.length;
-            document.getElementById('doneBadge').textContent = doneTasks.length;
-
-            todoContainer.innerHTML = todoTasks.length === 0 ? '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>Hələ tapşırıq yoxdur</p></div>' : todoTasks.map(([id, task]) => createTaskCard(id, task)).join('');
-            progressContainer.innerHTML = progressTasks.length === 0 ? '<div class="empty-state"><i class="fas fa-spinner"></i><p>Hələ tapşırıq yoxdur</p></div>' : progressTasks.map(([id, task]) => createTaskCard(id, task)).join('');
-            doneContainer.innerHTML = doneTasks.length === 0 ? '<div class="empty-state"><i class="fas fa-check-double"></i><p>Hələ tapşırıq yoxdur</p></div>' : doneTasks.map(([id, task]) => createTaskCard(id, task)).join('');
-        }
-
-        function createTaskCard(id, task) {
-            const priorityLabels = { low: 'Aşağı', medium: 'Orta', high: 'Yüksək' };
-            const commentsHtml = task.comments ? Object.values(task.comments).slice(-3).map(comment => `
-                <div class="comment-item">
-                    <div class="comment-author">${comment.author}</div>
-                    <div class="comment-text">${comment.text}</div>
-                </div>
-            `).join('') : '';
-
-            return `
-                <div class="task-card">
-                    <span class="task-priority priority-${task.priority}">
-                        ${priorityLabels[task.priority]}
-                    </span>
-                    <div class="task-title">${task.title}</div>
-                    <p class="task-description">${task.description || 'Təsvir yoxdur'}</p>
-                    ${task.deadline ? `
-                        <div class="task-deadline">
-                            <i class="fas fa-clock"></i>
-                            ${new Date(task.deadline).toLocaleDateString('az-AZ')}
-                        </div>
-                    ` : ''}
-                    ${commentsHtml ? `
-                        <div class="task-comments">
-                            ${commentsHtml}
-                        </div>
-                    ` : ''}
-                    <div class="task-actions">
-                        <button class="task-btn" onclick="editTask('${id}')">
-                            <i class="fas fa-edit"></i> Redaktə
-                        </button>
-                        <button class="task-btn comment" onclick="openCommentModal('${id}')">
-                            <i class="fas fa-comment"></i> Komment
-                        </button>
-                        <button class="task-btn delete" onclick="deleteTask('${id}')">
-                            <i class="fas fa-trash"></i> Sil
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        window.editTask = function(taskId) {
-            editingTaskId = taskId;
-            const task = userTasks[taskId];
-            
-            document.getElementById('editTitle').value = task.title;
-            document.getElementById('editDescription').value = task.description || '';
-            document.getElementById('editPriority').value = task.priority;
-            document.getElementById('editDeadline').value = task.deadline || '';
-            
-            document.getElementById('editTaskModal').classList.add('active');
-        };
-
-        window.saveEditTask = async function() {
-            const title = document.getElementById('editTitle').value.trim();
-            const description = document.getElementById('editDescription').value.trim();
-            const priority = document.getElementById('editPriority').value;
-            const deadline = document.getElementById('editDeadline').value;
-
-            if (!title) {
-                showNotification('Başlıq daxil edin!', 'error');
-                return;
-            }
-
-            await update(ref(db, `users/${selectedUserId}/tasks/${editingTaskId}`), {
-                title,
-                description,
-                priority,
-                deadline: deadline || null
-            });
-
-            closeModal('editTaskModal');
-            showNotification('Tapşırıq yeniləndi!', 'success');
-        };
-
-        window.deleteTask = async function(taskId) {
-            if (!confirm('Bu tapşırığı silmək istədiyinizdən əminsiniz?')) return;
-
-            await remove(ref(db, `users/${selectedUserId}/tasks/${taskId}`));
-            showNotification('Tapşırıq silindi!', 'success');
-        };
-
-        window.openCommentModal = function(taskId) {
-            commentingTaskId = taskId;
-            document.getElementById('commentText').value = '';
-            document.getElementById('commentModal').classList.add('active');
-        };
-
-        window.saveComment = async function() {
-            const text = document.getElementById('commentText').value.trim();
-            
-            if (!text) {
-                showNotification('Komment yazın!', 'error');
-                return;
-            }
-
-            const comment = {
-                author: currentLeader.name,
-                text,
-                timestamp: new Date().toISOString()
-            };
-
-            const commentRef = push(ref(db, `users/${selectedUserId}/tasks/${commentingTaskId}/comments`));
-            await set(commentRef, comment);
-
-            closeModal('commentModal');
-            showNotification('Komment əlavə edildi!', 'success');
-        };
-
-        window.openPointsModal = function() {
-            if (!selectedUserId) {
-                showNotification('Əvvəlcə işçi seçin!', 'error');
-                return;
-            }
-            document.getElementById('pointsModal').classList.add('active');
-        };
-
-        window.givePoints = async function() {
-            const amount = parseInt(document.getElementById('pointsAmount').value);
-            const reason = document.getElementById('pointsReason').value.trim();
-
-            if (!amount || amount <= 0) {
-                showNotification('Düzgün xal miqdarı daxil edin!', 'error');
-                return;
-            }
-
-            const currentPoints = selectedUserData.points || 0;
-            await update(ref(db, `users/${selectedUserId}`), {
-                points: currentPoints + amount
-            });
-
-            const historyRef = push(ref(db, `users/${selectedUserId}/pointsHistory`));
-            await set(historyRef, {
-                amount,
-                reason,
-                givenBy: currentLeader.name,
-                timestamp: new Date().toISOString()
-            });
-
-            document.getElementById('pointsAmount').value = '';
-            document.getElementById('pointsReason').value = '';
-            closeModal('pointsModal');
-            showNotification(`${amount} xal verildi!`, 'success');
-        };
-
-        window.downloadWeeklyReport = function() {
-            if (!selectedUserId) {
-                showNotification('Əvvəlcə işçi seçin!', 'error');
-                return;
-            }
-
-            const now = new Date();
-            const weekStart = new Date(now.setDate(now.getDate() - now.getDay()));
-            const weekEnd = new Date(weekStart);
-            weekEnd.setDate(weekStart.getDate() + 6);
-
-            const weekTasks = Object.values(userTasks).filter(task => {
-                const taskDate = new Date(task.createdAt);
-                return taskDate >= weekStart && taskDate <= weekEnd;
-            });
-
-            const reportData = [
-                ['Həftəlik Raport'],
-                ['İşçi', selectedUserData.fullname || selectedUserData.username],
-                ['Tarix', `${weekStart.toLocaleDateString('az-AZ')} - ${weekEnd.toLocaleDateString('az-AZ')}`],
-                [],
-                ['Tapşırıq', 'Status', 'Prioritet', 'Son Tarix'],
-                ...weekTasks.map(task => [
-                    task.title,
-                    task.status === 'done' ? 'Tamamlandı' : task.status === 'progress' ? 'Davam edir' : 'Ediləcək',
-                    task.priority === 'high' ? 'Yüksək' : task.priority === 'medium' ? 'Orta' : 'Aşağı',
-                    task.deadline ? new Date(task.deadline).toLocaleDateString('az-AZ') : 'Yoxdur'
-                ]),
-                [],
-                ['Statistika'],
-                ['Ümumi Tapşırıq', weekTasks.length],
-                ['Tamamlanmış', weekTasks.filter(t => t.status === 'done').length],
-                ['Davam edən', weekTasks.filter(t => t.status === 'progress').length],
-                ['Ediləcək', weekTasks.filter(t => t.status === 'todo').length]
-            ];
-
-            const ws = XLSX.utils.aoa_to_sheet(reportData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Raport');
-            XLSX.writeFile(wb, `raport_${selectedUserData.username}_${new Date().toISOString().split('T')[0]}.xlsx`);
-
-            showNotification('Raport yükləndi!', 'success');
-        };
-
-        window.toggleChat = function() {
-            const chatWindow = document.getElementById('chatWindow');
-            chatWindow.classList.toggle('active');
-        };
-
-        window.selectChatUser = function() {
-            const userId = document.getElementById('chatUserSelector').value;
-            
-            if (!userId) {
-                document.getElementById('chatMessages').innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>İşçi seçin</p></div>';
-                return;
-            }
-
-            chatUserId = userId;
-            const user = registeredUsers[userId];
-            
-            document.getElementById('chatUserName').textContent = user.fullname || user.username;
-            document.getElementById('chatAvatar').textContent = getInitials(user.fullname || user.username);
-
-            const chatRef = ref(db, `chats/${currentLeader.id}_${userId}`);
-            onValue(chatRef, (snapshot) => {
-                chatMessages = snapshot.val() || {};
-                renderChatMessages();
-            });
-        };
-
-        function renderChatMessages() {
-            const container = document.getElementById('chatMessages');
-            const messages = Object.values(chatMessages);
-
-            if (messages.length === 0) {
-                container.innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>Hələ mesaj yoxdur</p></div>';
-                return;
-            }
-
-            container.innerHTML = messages.map(msg => {
-                const isSent = msg.senderId === currentLeader.id;
-                const time = new Date(msg.timestamp).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
+            onValue(usersRef, (snapshot) => {
+                const users = snapshot.val() || {};
+                allTasks = {};
                 
+                Object.entries(users).forEach(([userId, userData]) => {
+                    if (userData.tasks) {
+                        Object.entries(userData.tasks).forEach(([taskId, task]) => {
+                            allTasks[`${userId}_${taskId}`] = {
+                                ...task,
+                                userId,
+                                taskId,
+                                userName: userData.fullname || userData.username
+                            };
+                        });
+                    }
+                });
+
+                renderTasks();
+                updateStats();
+            });
+        }
+
+        function renderEmployees() {
+            const container = document.getElementById('employeeList');
+            const userArray = Object.entries(registeredUsers);
+
+            if (userArray.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-slash"></i>
+                        <p>Hələ işçi qeydiyyatdan keçməyib</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = userArray.map(([userId, user]) => {
+                const userTasks = Object.values(allTasks).filter(t => t.userId === userId);
+                const completedTasks = userTasks.filter(t => t.status === 'done').length;
+                const pendingTasks = userTasks.filter(t => t.status !== 'done').length;
+                const joinDate = user.createdAt ? new Date(user.createdAt).toLocaleDateString('az-AZ', { 
+                    day: 'numeric', 
+                    month: 'short', 
+                    year: 'numeric' 
+                }) : 'Naməlum';
+
                 return `
-                    <div class="chat-message ${isSent ? 'sent' : 'received'}">
-                        <div>${msg.text}</div>
-                        <div class="chat-message-time">${time}</div>
+                    <div class="employee-card">
+                        <div class="employee-header">
+                            <div class="employee-info">
+                                <div class="employee-avatar">${getInitials(user.fullname || user.username)}</div>
+                                <div class="employee-details">
+                                    <h4>${user.fullname || user.username}</h4>
+                                    <p>@${user.username}</p>
+                                </div>
+                            </div>
+                            <div class="employee-date">
+                                <i class="fas fa-calendar-plus"></i>
+                                ${joinDate}
+                            </div>
+                        </div>
+                        <div class="employee-stats">
+                            <div class="stat-badge completed">
+                                <i class="fas fa-check-circle"></i>
+                                Tamamlanmış: ${completedTasks}
+                            </div>
+                            <div class="stat-badge pending">
+                                <i class="fas fa-clock"></i>
+                                Aktiv: ${pendingTasks}
+                            </div>
+                        </div>
                     </div>
                 `;
             }).join('');
-
-            container.scrollTop = container.scrollHeight;
         }
 
-        window.sendMessage = async function() {
-            const text = document.getElementById('chatInput').value.trim();
-            
-            if (!text || !chatUserId) return;
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            const taskArray = Object.entries(allTasks).sort((a, b) => 
+                new Date(b[1].createdAt) - new Date(a[1].createdAt)
+            );
 
-            const message = {
-                text,
-                senderId: currentLeader.id,
-                senderName: currentLeader.name,
-                timestamp: new Date().toISOString()
+            if (taskArray.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Hələ tapşırıq yoxdur</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = taskArray.map(([id, task]) => {
+                const deadline = task.deadline ? new Date(task.deadline) : null;
+                const isOverdue = deadline && deadline < new Date() && task.status !== 'done';
+                const statusClass = task.status === 'done' ? 'completed' : isOverdue ? 'overdue' : '';
+                const createdDate = new Date(task.createdAt).toLocaleDateString('az-AZ', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="task-item ${statusClass}">
+                        <div class="task-header">
+                            <div>
+                                <div class="task-title">${task.title}</div>
+                                <p class="task-desc">${task.description || 'Təsvir yoxdur'}</p>
+                            </div>
+                            <div class="task-status ${task.status}">${getStatusText(task.status)}</div>
+                        </div>
+                        <div class="task-meta">
+                            <span>
+                                <i class="fas fa-user"></i>
+                                ${task.userName}
+                            </span>
+                            <span>
+                                <i class="fas fa-flag"></i>
+                                ${getPriorityText(task.priority)}
+                            </span>
+                            ${task.deadline ? `
+                                <span>
+                                    <i class="fas fa-clock"></i>
+                                    ${new Date(task.deadline).toLocaleDateString('az-AZ')}
+                                </span>
+                            ` : ''}
+                        </div>
+                        <div class="task-date-created">
+                            <i class="fas fa-calendar-plus"></i>
+                            Yaradılıb: ${createdDate}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalEmployees').textContent = Object.keys(registeredUsers).length;
+            document.getElementById('totalTasks').textContent = Object.keys(allTasks).length;
+            document.getElementById('completedTasks').textContent = 
+                Object.values(allTasks).filter(t => t.status === 'done').length;
+            document.getElementById('pendingTasks').textContent = 
+                Object.values(allTasks).filter(t => t.status !== 'done').length;
+        }
+
+        function updateEmployeeDropdown() {
+            const select = document.getElementById('taskEmployee');
+            select.innerHTML = '<option value="">İşçi seçin...</option>';
+            
+            Object.entries(registeredUsers).forEach(([userId, user]) => {
+                const option = document.createElement('option');
+                option.value = userId;
+                option.textContent = `${user.fullname || user.username} (@${user.username})`;
+                select.appendChild(option);
+            });
+        }
+
+        window.openAssignTaskModal = function() {
+            if (Object.keys(registeredUsers).length === 0) {
+                showNotification('Hələ qeydiyyatlı işçi yoxdur!', 'error');
+                return;
+            }
+            document.getElementById('assignTaskModal').classList.add('active');
+        };
+
+        window.assignTask = async function() {
+            const userId = document.getElementById('taskEmployee').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const priority = document.getElementById('taskPriority').value;
+            const deadline = document.getElementById('taskDeadline').value;
+
+            if (!userId || !title) {
+                showNotification('İşçi və başlıq mütləqdir!', 'error');
+                return;
+            }
+
+            const taskData = {
+                title,
+                description,
+                priority,
+                deadline: deadline || null,
+                status: 'todo',
+                createdAt: new Date().toISOString(),
+                assignedBy: currentLeader.name
             };
 
-            const messageRef = push(ref(db, `chats/${currentLeader.id}_${chatUserId}`));
-            await set(messageRef, message);
+            const taskRef = push(ref(db, `users/${userId}/tasks`));
+            await set(taskRef, taskData);
 
-            document.getElementById('chatInput').value = '';
+            document.getElementById('taskEmployee').value = '';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskPriority').value = 'medium';
+            document.getElementById('taskDeadline').value = '';
+
+            closeModal('assignTaskModal');
+            showNotification('Tapşırıq uğurla təyin edildi!', 'success');
+        };
+
+        window.openWeeklyReportModal = function() {
+            showNotification('Həftəlik raport funksiyası tezliklə...', 'success');
         };
 
         window.closeModal = function(modalId) {
             document.getElementById(modalId).classList.remove('active');
         };
+
+        function getStatusText(status) {
+            const map = {
+                'todo': 'Ediləcək',
+                'progress': 'Davam edir',
+                'done': 'Tamamlandı'
+            };
+            return map[status] || status;
+        }
+
+        function getPriorityText(priority) {
+            const map = {
+                'low': 'Aşağı',
+                'medium': 'Orta',
+                'high': 'Yüksək'
+            };
+            return map[priority] || priority;
+        }
 
         function showNotification(message, type = 'success') {
             const notification = document.getElementById('notification');
@@ -1821,13 +1465,6 @@
                     modal.classList.remove('active');
                 }
             });
-        });
-
-        document.getElementById('chatInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
         });
     </script>
 </body>
